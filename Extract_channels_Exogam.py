@@ -26,13 +26,10 @@ class Peak:
     lo: float = 3.0                              # fit window: lo * sigma left of center
     hi: float = 3.0                              # fit window: hi * sigma right of center
 
-    # ROOT-safe name for the TF1: 1332.5 -> '1332keV'
     @property
     def fit_name(self) -> str:
         return f"{self.energy_keV:.0f}keV"
 
-    # window is built around the position found by TSpectrum;
-    # only sigma is gain-scaled, the center is measured
     def window(self, center: float, scale: float = 1.0) -> tuple[float, float]:
         scaled_sigma = self.sigma * scale
         return (center - self.lo * scaled_sigma,
@@ -48,22 +45,17 @@ CO60_INITIAL = [
     dict(sigma=8.0,  lo=2.5, hi=2.5, formula="gaus(0)+pol1(3)"),
 ]
 
-BI207_ENERGIES = [569.7, 1063.7, 1770.2]
+BI207_ENERGIES = [569.7, 1063.7]
 BI207_INITIAL = [
-    dict(sigma=18.0, lo=3.0,  hi=3.0,  formula="gaus(0)+pol1(3)"),
-    dict(sigma=27.0, lo=3.0,  hi=3.0,  formula="gaus(0)+pol1(3)"),
-    dict(sigma=42.0, lo=3.0,  hi=3.0,  formula="gaus(0)+pol1(3)"),
+    dict(sigma=2.0, lo=5.0,  hi=5.0,  formula="gaus(0)+pol1(3)"),
+    dict(sigma=2.0, lo=5.0,  hi=5.0,  formula="gaus(0)+pol1(3)")   
 ]
 
 EU152_ENERGIES = [121.8, 244.7, 344.3] #, 778.9, 964.1, 1112.1, 1408.0]
 EU152_INITIAL = [
     dict(sigma=3,  lo=4.0,  hi=6.0,  formula="gaus(0)+pol2(3)"),
     dict(sigma=3,  lo=4.0,  hi=8,   formula="gaus(0)+pol2(3)"),
-    dict(sigma=3,  lo=4.0,  hi=7.0,  formula="gaus(0)+pol1(3)"),
-    # dict(sigma=22.0, lo=3.0,  hi=3.0,  formula="gaus(0)+pol1(3)"),
-    # dict(sigma=26.0, lo=3.0,  hi=2.0,  formula="gaus(0)+pol1(3)"),
-    # dict(sigma=29.0, lo=2.0,  hi=3.0,  formula="gaus(0)+pol1(3)"),
-    # dict(sigma=35.0, lo=3.0,  hi=3.0,  formula="gaus(0)+pol1(3)"),
+    dict(sigma=3,  lo=4.0,  hi=7.0,  formula="gaus(0)+pol1(3)")
 ]
 
 AMBE_ENERGIES = [2223.2, 4438.9, 8998.4]
@@ -73,12 +65,7 @@ AMBE_INITIAL = [
     dict(sigma=135.0, lo=3.0, hi=3.0, formula="gaus(0)+expo(3)"),
 ]
 
-
-# zip the two parallel lists into Peak objects
-def build_peaks(energies, initial_parameters) -> list[Peak]:
-    if len(energies) != len(initial_parameters):
-        raise ValueError(f"{len(energies)} energies but "
-                         f"{len(initial_parameters)} parameter sets")
+def build_peaks(energies, initial_parameters):
     return [Peak(energy_keV=energy, **parameters)
             for energy, parameters in zip(energies, initial_parameters)]
 
@@ -94,9 +81,9 @@ SOURCES = {
 # Per-source binning, keyed like SOURCES.
 BINNING = {
     "Co60":  dict(n_bins=800, x_min=1300, x_max=2100),
-    "Bi207": dict(n_bins=5000, x_min=0.0, x_max=5000.0),
+    "Bi207": dict(n_bins=4050, x_min=50.0, x_max=5000.0),
     "Eu152": dict(n_bins=3050, x_min=50.0, x_max=4000.0),
-    "AmBe":  dict(n_bins=5000, x_min=0.0, x_max=10000.0),
+    "AmBe":  dict(n_bins=4050, x_min=50.0, x_max=10000.0),
 }
 
 # Channel range handed to TSpectrum. The histogram may be much wider than
@@ -310,16 +297,16 @@ def results_to_txt(fit_results, path):
 
 
 DATA_DIR = "./calibs"
-RUNS = "r0901"
+RUNS = "r1207"
 TREE_NAME = "AD"
-VALUE_BRANCH = "Inner20MV"      
-DETECTOR_BRANCH = "Inner20MVN"  
+VALUE_BRANCH = "Inner6MV"      
+DETECTOR_BRANCH = "Inner6MVN"  
 
-SOURCE_NAME = "Eu152"
-DETECTORS = range(0,32)
+SOURCE_NAME = "AmBe"
+DETECTORS = range(1,3)
 EXTRA_CUT = ""              
 
-peaks = SOURCES[SOURCE_NAME]
+peaks = SOURCES[SOURCE_NAME] #we integrate the function call directly =)
 chain = make_chain(f"{DATA_DIR}/{RUNS}*.root", TREE_NAME)
 
 all_hists, all_fits, all_canvases, all_fit_results = [], [], [], []
@@ -354,6 +341,6 @@ input("press enter to close")
 # In[ ]:
 
 
-export_canvases(all_canvases, f"{SOURCE_NAME}_runs_{RUNS}.pdf")
-results_to_txt(all_fit_results, f"{SOURCE_NAME}_runs_{RUNS}_peaks.txt")
+# export_canvases(all_canvases, f"{SOURCE_NAME}_runs_{RUNS}_{VALUE_BRANCH}.pdf")
+# results_to_txt(all_fit_results, f"{SOURCE_NAME}_runs_{RUNS}_peaks_{VALUE_BRANCH}.txt")
 
