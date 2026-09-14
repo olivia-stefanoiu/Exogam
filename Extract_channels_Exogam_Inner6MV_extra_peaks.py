@@ -43,6 +43,11 @@ class Peak:
 # In[ ]:
 
 
+BG_ENERGIES = [2615.5]          
+BG_INITIAL = [
+    dict(sigma=6, lo=11, hi=11, formula="gaus(0)+pol1(3)"),
+]
+
 CO60_ENERGIES = [1173.2, 1332.5]
 CO60_INITIAL = [
     dict(sigma=5.0,  lo=7, hi=7,   formula="gaus(0)+gaus(3)+pol1(6)"),
@@ -85,25 +90,31 @@ SOURCES = {
     "Bi207": build_peaks(BI207_ENERGIES, BI207_INITIAL),
     "Eu152": build_peaks(EU152_ENERGIES, EU152_INITIAL),
     "AmBe":  build_peaks(AMBE_ENERGIES, AMBE_INITIAL),
+    "BG":    build_peaks(BG_ENERGIES, BG_INITIAL),
+
 }
 
 
 # Per-source binning, keyed like SOURCES.
 BINNING = {
-    "Co60":  dict(n_bins=9900, x_min=100, x_max=10000),
+    "Co60":  dict(n_bins=15900, x_min=100, x_max=16000),
     "Bi207": dict(n_bins=5000, x_min=50.0, x_max=16000.0),
     "Eu152": dict(n_bins=10000, x_min=4000, x_max=16000.0),
     "AmBe":  dict(n_bins=5000, x_min=0.0, x_max=10000.0),
+    "BG":    dict(n_bins=6000, x_min=10000, x_max=16000.0),
+
 }
 
 # Channel range handed to TSpectrum. The histogram may be much wider than
 # this; the search is restricted so that structures outside the region of
 # interest cannot set the threshold or steal a slot.
 SEARCH_RANGE = {
-    "Co60":  (100, 10000),
+    "Co60":  (100, 16000),
     "Bi207": (0.0, 16000),
     "Eu152": (4000, 10000),
     "AmBe":  (0.0, 10000.0),
+    "BG":    (10000, 16000),
+
 }
 
 # Per-detector gain correction, applied to center and sigma. Empty -> all 1.0.
@@ -183,7 +194,11 @@ def find_peaks(hist, n_peaks, search_sigma_channels, search_range=None,
     # return [(position, height) for height, position in tallest]
 
     #we are taking the 1408 14
-    selected = sorted(found, key=lambda height_position: height_position[1])[-n_peaks:]
+    # selected = sorted(found, key=lambda height_position: height_position[1])[-n_peaks:]
+    # return [(position, height) for height, position in selected]
+
+    selected = sorted(found, reverse=True)[:n_peaks]
+    selected.sort(key=lambda height_position: height_position[1])
     return [(position, height) for height, position in selected]
 
 
@@ -395,13 +410,13 @@ def results_to_txt(fit_results, path):
 
 
 DATA_DIR = "./calibs"
-RUNS = "r0901"
+RUNS = "r0900"
 TREE_NAME = "AD"
 VALUE_BRANCH = "Inner6MV"      
 DETECTOR_BRANCH = "Inner6MVN"  
 
-SOURCE_NAME = "Eu152"
-DETECTORS = range(1,32)
+SOURCE_NAME = "Co60"
+DETECTORS = range(1,5)
 EXTRA_CUT = ""              
 
 peaks = SOURCES[SOURCE_NAME] #we integrate the function call directly =)
@@ -439,6 +454,6 @@ input("press enter to close")
 # In[ ]:
 
 
-export_canvases(all_canvases, f"{SOURCE_NAME}_runs_{RUNS}_{VALUE_BRANCH}_1112_1408_1435.pdf")
-results_to_txt(all_fit_results, f"{SOURCE_NAME}_runs_{RUNS}_peaks_{VALUE_BRANCH}_1112_1408_1435.txt")
+#export_canvases(all_canvases, f"{SOURCE_NAME}_runs_{RUNS}_{VALUE_BRANCH}_2615.pdf")
+#results_to_txt(all_fit_results, f"{SOURCE_NAME}_runs_{RUNS}_peaks_{VALUE_BRANCH}_2615.txt")
 
