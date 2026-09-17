@@ -99,7 +99,7 @@ SOURCES = {
 BINNING = {
     "Co60":  dict(n_bins=15900, x_min=100, x_max=16000),
     "Bi207": dict(n_bins=5000, x_min=50.0, x_max=16000.0),
-    "Eu152": dict(n_bins=10000, x_min=4000, x_max=16000.0),
+    "Eu152": dict(n_bins=12000, x_min=4000, x_max=16000.0),
     "AmBe":  dict(n_bins=5000, x_min=0.0, x_max=10000.0),
     "BG":    dict(n_bins=6000, x_min=10000, x_max=16000.0),
 
@@ -410,13 +410,13 @@ def results_to_txt(fit_results, path):
 
 
 DATA_DIR = "./calibs"
-RUNS = "r0900"
+RUNS = "r0903"
 TREE_NAME = "AD"
 VALUE_BRANCH = "Inner6MV"      
 DETECTOR_BRANCH = "Inner6MVN"  
 
-SOURCE_NAME = "Co60"
-DETECTORS = range(1,5)
+SOURCE_NAME = "Bi207"
+DETECTORS = [15] #range(29,31)
 EXTRA_CUT = ""              
 
 peaks = SOURCES[SOURCE_NAME] #we integrate the function call directly =)

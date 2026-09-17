@@ -7,7 +7,7 @@ SOURCE_NAME = "Bi207"
 TREE_NAME = "AD"
 VALUE_BRANCH = "Inner6MV"
 DETECTOR_BRANCH = "Inner6MVN"
-N_BINS, E_MIN, E_MAX = 10080, 60.0, 6000.0
+N_BINS, E_MIN, E_MAX = 20120, 60.0, 10060
 
 calibration = {}
 for line in open(f"{TAG}_calibration.txt"):

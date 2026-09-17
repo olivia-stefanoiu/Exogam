@@ -5,7 +5,7 @@ DATA_DIR = "."
 TAG = "Inner6MV"
 FIT_TYPE = "pol1"
 
-RUN_SOURCES = [("r0900", "Co60"), ("r0901", "Eu152"), ("r0903", "Bi207")]
+RUN_SOURCES = [("r0900", "Co60"), ("r0901", "Eu152"), ("r0903", "Bi207"),("r0904","BG")]
 
 points_per_detector = {}
 
@@ -57,8 +57,7 @@ for detector in sorted(points_per_detector):
 
     canvas.Update()
     canvas.Print(output_pdf)
-    print(f"detector {detector}: a = {fit.GetParameter(1):.6f} +- {fit.GetParError(1):.6f}, "
-          f"b = {fit.GetParameter(0):.6f} +- {fit.GetParError(0):.6f}")
+    print(f"{detector} {chi2:.2f}")
 
 canvas.Print(f"{output_pdf}]")
 output_txt.close()
